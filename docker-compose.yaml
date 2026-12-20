@@ -14,6 +14,12 @@ services:
     command: --mysql-native-password=ON
     environment:
       MYSQL_ROOT_PASSWORD: "RoboShop@1"  
+  rabbitmq:
+    image: rabbitmq:3
+    container_name: rabbitmq  
+    environment:
+      RABBITMQ_DEFAULT_USER: roboshop
+      RABBITMQ_DEFAULT_PASS: roboshop123
   catalogue:
     build: ./catalogue
     image: prudhvi/catalogue:v1
@@ -30,6 +36,8 @@ services:
     - catalogue  
     - user
     - cart
+    - shipping
+    - payment
   user:
     build: ./user
     image: prudhvi0906/user:v1
@@ -62,6 +70,22 @@ services:
     depends_on:
     - mysql
     - cart  
+  payment:
+    build: ./payment
+    image: prudhvi0906/shipping:v1
+    container_name: payment
+    environment:
+      CART_HOST: cart
+      CART_PORT: 8080
+      USER_HOST: user
+      USER_PORT: 8080
+      AMQP_HOST: rabbitmq
+      AMQP_USER: roboshop  
+      AMQP_PASS: roboshop123
+    depends_on:
+    - cart
+    - user
+    - rabbitmq    
 networks:
   default:
     name: roboshop
