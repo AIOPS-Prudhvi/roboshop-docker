@@ -51,7 +51,17 @@ services:
       CATALOGUE_PORT: 8080
     depends_on:
     - redis
-    - catalogue    
+    - catalogue  
+  shipping:
+    build: ./shipping
+    image: prudhvi0906/shipping:v1
+    container_name: shipping
+    environment:
+      CART_ENDPOINT: "cart:8080"  
+      DB_HOST: mysql  
+    depends_on:
+    - mysql
+    - cart  
 networks:
   default:
     name: roboshop
