@@ -1,0 +1,25 @@
+name: roboshop
+services:
+  mongodb:
+    build: ./mongodb
+    image: prudhvi0906/mongodb:v1
+    container_name: mongodb
+  catalogue:
+    build: ./catalogue
+    image: prudhvi/catalogue:v1
+    container_name: catalogue  
+    depends_on:
+    - mongodb
+  frontend:
+    build: ./frontend
+    image: prudhvi0906/frontend:v1
+    container_name: frontend
+    ports: 
+    - "80:80"
+    depends_on: 
+    - catalogue  
+networks:
+  default:
+    name: roboshop
+    driver: bridge
+    external: false    
