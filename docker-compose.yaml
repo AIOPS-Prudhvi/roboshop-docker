@@ -1,70 +1,40 @@
 name: roboshop
-
 services:
   mongodb:
     build: ./mongodb
-    image: prudhvi0906/mongodb:v1
-    container_name: mongodb
+    image: prudhvi0906/mongodb:v1 # docker build -t prudhvi0906/mongodb:v1
+    container_name: mongodb # docker run -d --network roboshop prudhvi0906/mongodb:v1
     volumes:
-      - mongodb:/data/db
-
-  redis:
-    image: redis:7
-    container_name: redis
-    volumes:
-      - redis:/data
-
-  mysql:
-    build: ./mysql
-    image: prudhvi0906/mysql:v1
-    container_name: mysql
-    command: --mysql-native-password=ON
-    environment:
-      MYSQL_ROOT_PASSWORD: "RoboShop@1"
-    volumes:
-      - mysql:/var/lib/mysql
-
-  rabbitmq:
-    image: rabbitmq:3
-    container_name: rabbitmq
-    environment:
-      RABBITMQ_DEFAULT_USER: roboshop
-      RABBITMQ_DEFAULT_PASS: roboshop123
-    volumes:
-      - rabbitmq:/var/lib/rabbitmq
-
+    - mongodb:/data/db # mongodb stores data in /data/db directory
   catalogue:
     build: ./catalogue
-    image: prudhvi/catalogue:v1
+    image: prudhvi0906/catalogue:v1
     container_name: catalogue
     depends_on:
-      - mongodb
-
+    - mongodb
   frontend:
     build: ./frontend
     image: prudhvi0906/frontend:v1
     container_name: frontend
     ports:
-      - "80:80"
+    - "80:80"
     depends_on:
-      - catalogue
-      - user
-      - cart
-      - shipping
-      - payment
-
+    - catalogue
+    - user
+    - cart
+    - shipping
+    - payment
   user:
     build: ./user
     image: prudhvi0906/user:v1
     container_name: user
     environment:
-      MONGO: "true"
-      REDIS_URL: redis://redis:6379
-      MONGO_URL: mongodb://mongodb:27017/users
+      MONGO: true
+      REDIS_URL: 'redis://redis:6379'
+      MONGO_URL: "mongodb://mongodb:27017/users"
     depends_on:
-      - redis
-      - mongodb
-
+    - redis
+    - mongodb
   cart:
     build: ./cart
     image: prudhvi0906/cart:v1
@@ -74,9 +44,8 @@ services:
       CATALOGUE_HOST: catalogue
       CATALOGUE_PORT: 8080
     depends_on:
-      - redis
-      - catalogue
-
+    - redis
+    - catalogue
   shipping:
     build: ./shipping
     image: prudhvi0906/shipping:v1
@@ -85,15 +54,14 @@ services:
       CART_ENDPOINT: "cart:8080"
       DB_HOST: mysql
     depends_on:
-      - mysql
-      - cart
-
+    - mysql
+    - cart
   payment:
     build: ./payment
     image: prudhvi0906/payment:v1
     container_name: payment
     environment:
-      CART_HOST: cart
+      CART_HOST: "cart"
       CART_PORT: 8080
       USER_HOST: user
       USER_PORT: 8080
@@ -101,18 +69,38 @@ services:
       AMQP_USER: roboshop
       AMQP_PASS: roboshop123
     depends_on:
-      - cart
-      - user
-      - rabbitmq
-
+    - cart
+    - user
+    - rabbitmq
+  redis:
+    image: redis:7
+    container_name: redis # docker run -d --name redis --network roboshop redis:7
+    volumes:
+    - redis:/data
+  mysql:
+    image: prudhvi0906/mysql:v1
+    build: ./mysql
+    container_name: mysql
+    command: --mysql-native-password=ON --innodb-lock_wait_timeout=120
+    environment:
+      MYSQL_ROOT_PASSWORD: "RoboShop@1"
+    volumes:
+    - mysql:/var/lib/mysql
+  rabbitmq:
+    image: rabbitmq:3
+    container_name: rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: roboshop
+      RABBITMQ_DEFAULT_PASS: roboshop123
+    volumes:
+    - rabbitmq:/var/lib/rabbitmq
 networks:
-  default:
+  default: # this means all the services in this file use this network
     name: roboshop
     driver: bridge
-    external: false
-
+    external: false # if true it should be created manually, if false docker creates this network
 volumes:
-  mongodb:
-  redis:
-  mysql:
-  rabbitmq:
+  mongodb: # docker volume create mongodb
+  redis: # docker volume create redis
+  mysql: # docker volume create mysql
+  rabbitmq: # docker volume create rabbitmq
